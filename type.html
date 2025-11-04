@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Typing Speed Test</title>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: linear-gradient(135deg, #3a6186, #89253e);
+        color: white;
+        font-family: "Poppins", sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .container {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        width: 400px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+    }
+
+    h1 {
+        margin-bottom: 20px;
+    }
+
+    #quote {
+        font-size: 16px;
+        margin-bottom: 15px;
+        min-height: 60px;
+    }
+
+    #input-area {
+        width: 100%;
+        height: 100px;
+        font-size: 16px;
+        padding: 10px;
+        border: none;
+        border-radius: 8px;
+        resize: none;
+        outline: none;
+    }
+
+    .stats {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 15px;
+    }
+
+    button {
+        margin-top: 20px;
+        padding: 10px 25px;
+        background-color: #ff7f50;
+        border: none;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        border-radius: 8px;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background-color: #ff4f00;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Typing Speed Test</h1>
+    <p id="quote">Click "Start Test" to begin!</p>
+
+    <textarea id="input-area" placeholder="Start typing here..." disabled></textarea>
+
+    <div class="stats">
+        <p><b>Time:</b> <span id="time">0</span> sec</p>
+        <p><b>Speed:</b> <span id="wpm">0</span> WPM</p>
+        <p><b>Accuracy:</b> <span id="accuracy">0</span>%</p>
+    </div>
+
+    <button id="start-btn">Start Test</button>
+</div>
+
+<script>
+    const quotes = [
+      "Practice makes perfect.",
+      "Code is like humor. When you have to explain it, it’s bad.",
+      "The only way to learn programming is to write code.",
+      "JavaScript is the language of the web.",
+      "Stay curious, keep learning, and never stop coding."
+    ];
+
+    const quoteDisplay = document.getElementById("quote");
+    const inputArea = document.getElementById("input-area");
+    const startBtn = document.getElementById("start-btn");
+    const timeDisplay = document.getElementById("time");
+    const wpmDisplay = document.getElementById("wpm");
+    const accuracyDisplay = document.getElementById("accuracy");
+
+    let startTime, timerInterval, currentQuote;
+
+    startBtn.addEventListener("click", startTest);
+
+    function startTest() {
+      currentQuote = quotes[Math.floor(Math.random() * quotes.length)];
+      quoteDisplay.textContent = currentQuote;
+      inputArea.value = "";
+      inputArea.disabled = false;
+      inputArea.focus();
+      startBtn.disabled = true;
+      wpmDisplay.textContent = "0";
+      accuracyDisplay.textContent = "0";
+      timeDisplay.textContent = "0";
+
+      startTime = new Date();
+      timerInterval = setInterval(updateTime, 1000);
+    }
+
+    function updateTime() {
+      const elapsedTime = Math.floor((new Date() - startTime) / 1000);
+      timeDisplay.textContent = elapsedTime;
+    }
+
+    inputArea.addEventListener("input", () => {
+      const typedText = inputArea.value;
+      const correctChars = getCorrectChars(typedText, currentQuote);
+      const accuracy = Math.round((correctChars / currentQuote.length) * 100);
+      accuracyDisplay.textContent = accuracy;
+
+      if (typedText === currentQuote) {
+        endTest();
+      }
+    });
+
+    function getCorrectChars(typed, actual) {
+      let correct = 0;
+      for (let i = 0; i < typed.length; i++) {
+        if (typed[i] === actual[i]) correct++;
+      }
+      return correct;
+    }
+
+    function endTest() {
+      clearInterval(timerInterval);
+      inputArea.disabled = true;
+      const totalTime = Math.floor((new Date() - startTime) / 1000);
+      const words = currentQuote.split(" ").length;
+      const wpm = Math.round((words / totalTime) * 60);
+      wpmDisplay.textContent = wpm;
+      startBtn.disabled = false;
+      startBtn.textContent = "Restart Test";
+    }
+</script>
+
+</body>
+</html>
